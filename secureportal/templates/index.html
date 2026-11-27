@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Home | SecurePortal{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>SecurePortal — Monitored Target Application</h1>
+  <p>Connected to <strong>SOC in a Box</strong> via REST API (<code>POST /api/events</code>).</p>
+  <p><strong>SOC Link Status:</strong> {{ soc_status.message }}</p>
+  <p><strong>Total Portal Logs:</strong> {{ stats.total_logs }} | <strong>Delivered to SOC:</strong> {{ stats.soc_transmitted }}</p>
+  <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a>
+  <a href="{{ url_for('admin_monitoring') }}" class="btn btn-secondary">Open Demo Workbench</a>
+</div>
+{% endblock %}

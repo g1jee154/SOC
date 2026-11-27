@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Demo &amp; SOC Link | SecurePortal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>⚡ Controlled Security Demonstration Workbench</h2>
+  <p><strong>SOC API Link:</strong> {{ soc_api_url }} — {{ soc_health.message }}</p>
+  <form method="POST" action="{{ url_for('demo_brute_force') }}" style="display:inline-block; margin-right: 12px;">
+    <button type="submit" class="btn btn-danger">🚀 Submit 5 Failed Logins to /login (Trigger DET-BRUTE-01)</button>
+  </form>
+  <form method="POST" action="{{ url_for('demo_retry_queue') }}" style="display:inline-block;">
+    <button type="submit" class="btn btn-secondary">🔄 Retry Queued Offline Events</button>
+  </form>
+</div>
+<div class="card">
+  <h3>Live SOC Transmission Stream</h3>
+  <table>
+    <thead><tr><th>Timestamp</th><th>Event Type</th><th>User</th><th>IP</th><th>SOC Status</th></tr></thead>
+    <tbody>
+      {% for tx in recent_transmissions %}
+      <tr>
+        <td>{{ tx.timestamp }}</td><td>{{ tx.event_type }}</td><td>{{ tx.username }}</td><td>{{ tx.source_ip }}</td>
+        <td>{{ tx.soc_response }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

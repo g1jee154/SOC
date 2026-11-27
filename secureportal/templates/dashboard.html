@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SecurePortal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Welcome, {{ user.username }}</h2>
+  <p>Role: <strong>{{ user.role }}</strong> | Email: {{ user.email }} | SOC Status: {{ soc_status.message }}</p>
+</div>
+<div class="card">
+  <h3>Your Recent Activity</h3>
+  <table>
+    <thead><tr><th>Timestamp</th><th>Event Type</th><th>Status</th><th>Description</th><th>SOC</th></tr></thead>
+    <tbody>
+      {% for log in recent_activity %}
+      <tr>
+        <td>{{ log.timestamp }}</td><td>{{ log.event_type }}</td><td>{{ log.status }}</td><td>{{ log.description }}</td>
+        <td>{{ '✓' if log.soc_transmitted else 'Offline' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

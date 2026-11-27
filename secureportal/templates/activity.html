@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Activity Ledger | SecurePortal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Security &amp; Activity Audit Ledger</h2>
+  <form method="GET" style="max-width: 300px; margin-bottom: 16px;">
+    <select name="event_type" onchange="this.form.submit()">
+      <option value="ALL" {% if current_filter == 'ALL' %}selected{% endif %}>All Events</option>
+      <option value="login_failed" {% if current_filter == 'login_failed' %}selected{% endif %}>login_failed</option>
+      <option value="login_success" {% if current_filter == 'login_success' %}selected{% endif %}>login_success</option>
+      <option value="user_registered" {% if current_filter == 'user_registered' %}selected{% endif %}>user_registered</option>
+      <option value="logout" {% if current_filter == 'logout' %}selected{% endif %}>logout</option>
+      <option value="unauthorized_access" {% if current_filter == 'unauthorized_access' %}selected{% endif %}>unauthorized_access</option>
+      <option value="page_visit" {% if current_filter == 'page_visit' %}selected{% endif %}>page_visit</option>
+    </select>
+  </form>
+  <table>
+    <thead><tr><th>Timestamp</th><th>Event Type</th><th>User</th><th>IP</th><th>Description</th><th>SOC</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.timestamp }}</td><td>{{ log.event_type }}</td><td>{{ log.username }}</td><td>{{ log.source_ip }}</td><td>{{ log.description }}</td>
+        <td>{{ '✓ 201' if log.soc_transmitted else 'Offline' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
