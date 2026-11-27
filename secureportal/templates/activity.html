@@ -1,11 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Activity Ledger | SecurePortal{% endblock %}
+{% block title %}Activity History | SecurePortal{% endblock %}
 {% block content %}
-<div class="card">
-  <h2>Security &amp; Activity Audit Ledger</h2>
-  <form method="GET" style="max-width: 300px; margin-bottom: 16px;">
+<div class="portal-card">
+  <h2 style="margin-top:0;">📋 Security &amp; Activity Audit Ledger</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card" style="border-left-color:#3b82f6;"><div class="kpi-title">Total Logs</div><div class="kpi-value">{{ stats.total_logs }}</div></div>
+    <div class="kpi-card" style="border-left-color:#ef4444;"><div class="kpi-title">Failed Logins</div><div class="kpi-value">{{ stats.failed_logins }}</div></div>
+    <div class="kpi-card" style="border-left-color:#10b981;"><div class="kpi-title">Delivered to SOC</div><div class="kpi-value">{{ stats.soc_transmitted }}</div></div>
+    <div class="kpi-card" style="border-left-color:#f59e0b;"><div class="kpi-title">Total Failures</div><div class="kpi-value">{{ stats.failures }}</div></div>
+  </div>
+
+  <form method="GET" style="max-width: 320px; margin-bottom: 16px;">
+    <label>Filter by Event Type</label>
     <select name="event_type" onchange="this.form.submit()">
-      <option value="ALL" {% if current_filter == 'ALL' %}selected{% endif %}>All Events</option>
+      <option value="ALL" {% if current_filter == 'ALL' %}selected{% endif %}>All Event Types</option>
       <option value="login_failed" {% if current_filter == 'login_failed' %}selected{% endif %}>login_failed</option>
       <option value="login_success" {% if current_filter == 'login_success' %}selected{% endif %}>login_success</option>
       <option value="user_registered" {% if current_filter == 'user_registered' %}selected{% endif %}>user_registered</option>
@@ -14,16 +22,24 @@
       <option value="page_visit" {% if current_filter == 'page_visit' %}selected{% endif %}>page_visit</option>
     </select>
   </form>
-  <table>
-    <thead><tr><th>Timestamp</th><th>Event Type</th><th>User</th><th>IP</th><th>Description</th><th>SOC</th></tr></thead>
-    <tbody>
-      {% for log in logs %}
-      <tr>
-        <td>{{ log.timestamp }}</td><td>{{ log.event_type }}</td><td>{{ log.username }}</td><td>{{ log.source_ip }}</td><td>{{ log.description }}</td>
-        <td>{{ '✓ 201' if log.soc_transmitted else 'Offline' }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+
+  <div class="table-responsive">
+    <table>
+      <thead><tr><th>Timestamp</th><th>Event Type</th><th>User</th><th>Source IP</th><th>Path</th><th>Description</th><th>SOC Status</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="color:#94a3b8; white-space:nowrap;">{{ log.timestamp }}</td>
+          <td><span class="badge {% if 'failed' in log.event_type or 'unauthorized' in log.event_type %}badge-danger{% elif 'success' in log.event_type %}badge-success{% else %}badge-info{% endif %}">{{ log.event_type }}</span></td>
+          <td>{{ log.username }}</td>
+          <td>{{ log.source_ip }}</td>
+          <td><code>{{ log.method }} {{ log.path }}</code></td>
+          <td>{{ log.description }}</td>
+          <td>{% if log.soc_transmitted %}<span class="badge badge-success">✓ 201</span>{% else %}<span class="badge badge-warning">OFFLINE</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

@@ -1,22 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | SecurePortal{% endblock %}
+{% block title %}User Dashboard | SecurePortal{% endblock %}
 {% block content %}
-<div class="card">
-  <h2>Welcome, {{ user.username }}</h2>
-  <p>Role: <strong>{{ user.role }}</strong> | Email: {{ user.email }} | SOC Status: {{ soc_status.message }}</p>
+<div class="portal-card" style="border-left: 5px solid #10b981;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h2 style="margin:0;">Welcome back, {{ user.username }}</h2>
+      <p style="color:#94a3b8; margin:4px 0 0;">Role: <span class="badge badge-info">{{ user.role }}</span> &bull; Email: {{ user.email }} &bull; Last Login: {{ user.last_login or 'Just now' }}</p>
+    </div>
+    <div>
+      <a href="{{ url_for('activity') }}" class="btn btn-secondary">View Full Ledger</a>
+      <a href="{{ url_for('admin_monitoring') }}" class="btn btn-primary">SOC Demo Workbench</a>
+    </div>
+  </div>
 </div>
-<div class="card">
-  <h3>Your Recent Activity</h3>
-  <table>
-    <thead><tr><th>Timestamp</th><th>Event Type</th><th>Status</th><th>Description</th><th>SOC</th></tr></thead>
-    <tbody>
-      {% for log in recent_activity %}
-      <tr>
-        <td>{{ log.timestamp }}</td><td>{{ log.event_type }}</td><td>{{ log.status }}</td><td>{{ log.description }}</td>
-        <td>{{ '✓' if log.soc_transmitted else 'Offline' }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+
+<div class="portal-card">
+  <h3 style="margin-top:0;">Your Recent Security Activity</h3>
+  <div class="table-responsive">
+    <table>
+      <thead><tr><th>Timestamp</th><th>Event Type</th><th>IP</th><th>Status</th><th>Description</th><th>SOC</th></tr></thead>
+      <tbody>
+        {% for log in recent_activity %}
+        <tr>
+          <td style="color:#94a3b8; white-space:nowrap;">{{ log.timestamp }}</td>
+          <td><span class="badge {% if 'failed' in log.event_type %}badge-danger{% elif 'success' in log.event_type %}badge-success{% else %}badge-info{% endif %}">{{ log.event_type }}</span></td>
+          <td>{{ log.source_ip }}</td>
+          <td>{{ log.status }}</td>
+          <td>{{ log.description }}</td>
+          <td>{% if log.soc_transmitted %}<span class="badge badge-success">✓ DELIVERED</span>{% else %}<span class="badge badge-warning">QUEUED</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

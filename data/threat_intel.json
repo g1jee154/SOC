@@ -1,0 +1,30 @@
+[
+    {
+        "indicator": "198.51.100.45",
+        "indicator_type": "ip",
+        "threat_type": "c2_server",
+        "confidence": 95,
+        "description": "Known Cobalt Strike C2 Command & Control server."
+    },
+    {
+        "indicator": "203.0.113.19",
+        "indicator_type": "ip",
+        "threat_type": "tor_exit_node",
+        "confidence": 90,
+        "description": "Active Tor exit node utilized for credential stuffing."
+    },
+    {
+        "indicator": "185.220.101.5",
+        "indicator_type": "ip",
+        "threat_type": "known_scanner",
+        "confidence": 85,
+        "description": "Masscan automated reconnaissance node."
+    },
+    {
+        "indicator": "45.154.255.89",
+        "indicator_type": "ip",
+        "threat_type": "botnet",
+        "confidence": 92,
+        "description": "Mirai botnet participant performing brute-force."
+    }
+]

@@ -1,18 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Register | SecurePortal{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 440px; margin: 0 auto;">
-  <h2>Create Account</h2>
-  <form method="POST">
-    <label>Username</label>
+<div class="portal-card" style="max-width: 480px; margin: 20px auto;">
+  <h2 style="margin-top:0;">📝 Create SecurePortal Account</h2>
+  <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:18px;">
+    Passwords are hashed with PBKDF2/Scrypt and never stored or logged in plaintext.
+  </p>
+  <form method="POST" action="{{ url_for('register') }}">
+    <label>Username (3–20 alphanumeric/underscore)</label>
     <input type="text" name="username" value="{{ username or '' }}" required>
-    <label>Email</label>
+    <label>Email Address</label>
     <input type="email" name="email" value="{{ email or '' }}" required>
-    <label>Password (min 8 chars)</label>
+    <label>Password (min 8 characters)</label>
     <input type="password" name="password" required>
     <label>Confirm Password</label>
     <input type="password" name="confirm_password" required>
-    <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+    <button type="submit" class="btn btn-primary" style="width:100%;">Create Account &rarr;</button>
   </form>
 </div>
 {% endblock %}

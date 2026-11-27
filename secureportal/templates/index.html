@@ -1,12 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Home | SecurePortal{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>SecurePortal — Monitored Target Application</h1>
-  <p>Connected to <strong>SOC in a Box</strong> via REST API (<code>POST /api/events</code>).</p>
-  <p><strong>SOC Link Status:</strong> {{ soc_status.message }}</p>
-  <p><strong>Total Portal Logs:</strong> {{ stats.total_logs }} | <strong>Delivered to SOC:</strong> {{ stats.soc_transmitted }}</p>
-  <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a>
-  <a href="{{ url_for('admin_monitoring') }}" class="btn btn-secondary">Open Demo Workbench</a>
+<div class="portal-card" style="border-left: 5px solid #38bdf8;">
+  <h1 style="margin-top:0; font-size: 2rem;">🛡️ SecurePortal — Monitored Target Application</h1>
+  <p style="color: #94a3b8; font-size: 1rem;">
+    Enterprise-style authentication portal connected in real time to <strong>SOC in a Box</strong> via
+    <code>POST /api/events</code>. Every registration, login, logout, page visit, and unauthorized access attempt
+    is logged server-side and correlated by the SOC detection engine.
+  </p>
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top: 18px;">
+    <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In to Portal &rarr;</a>
+    <a href="{{ url_for('register') }}" class="btn btn-secondary">Create Account</a>
+    <a href="{{ url_for('admin_monitoring') }}" class="btn btn-secondary" style="border-color:#38bdf8; color:#38bdf8;">⚡ Open Demo Workbench</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card" style="border-left-color: #10b981;">
+    <div class="kpi-title">SOC Ingestion Link</div>
+    <div class="kpi-value" style="font-size:1.2rem;">{{ '🟢 ONLINE' if soc_status.online else '⚪ OFFLINE' }}</div>
+    <div style="font-size:0.8rem; color:#94a3b8;">{{ soc_status.message }}</div>
+  </div>
+  <div class="kpi-card" style="border-left-color: #3b82f6;">
+    <div class="kpi-title">Total Portal Events</div>
+    <div class="kpi-value">{{ stats.total_logs }}</div>
+  </div>
+  <div class="kpi-card" style="border-left-color: #10b981;">
+    <div class="kpi-title">Delivered to SOC</div>
+    <div class="kpi-value">{{ stats.soc_transmitted }}</div>
+  </div>
+  <div class="kpi-card" style="border-left-color: #ef4444;">
+    <div class="kpi-title">Failed Logins</div>
+    <div class="kpi-value">{{ stats.failed_logins }}</div>
+  </div>
 </div>
 {% endblock %}

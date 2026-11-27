@@ -1,28 +1,67 @@
 {% extends "base.html" %}
 {% block title %}Demo &amp; SOC Link | SecurePortal{% endblock %}
 {% block content %}
-<div class="card">
-  <h2>⚡ Controlled Security Demonstration Workbench</h2>
-  <p><strong>SOC API Link:</strong> {{ soc_api_url }} — {{ soc_health.message }}</p>
-  <form method="POST" action="{{ url_for('demo_brute_force') }}" style="display:inline-block; margin-right: 12px;">
-    <button type="submit" class="btn btn-danger">🚀 Submit 5 Failed Logins to /login (Trigger DET-BRUTE-01)</button>
-  </form>
-  <form method="POST" action="{{ url_for('demo_retry_queue') }}" style="display:inline-block;">
-    <button type="submit" class="btn btn-secondary">🔄 Retry Queued Offline Events</button>
-  </form>
+<div class="portal-card" style="border-left: 5px solid {% if soc_health.online %}#10b981{% else %}#ef4444{% endif %};">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div>
+      <div style="font-size:0.75rem; text-transform:uppercase; color:#94a3b8; font-weight:700;">Target SOC in a Box REST API</div>
+      <div style="font-size:1.3rem; font-weight:800; margin:4px 0;">
+        {% if soc_health.online %}🟢 ACTIVE{% else %}🔴 OFFLINE{% endif %} &bull; {{ soc_api_url }}
+      </div>
+      <div style="font-size:0.85rem; color:#cbd5e1;">{{ soc_health.message }}</div>
+    </div>
+    <a href="http://localhost:8501" target="_blank" class="btn btn-secondary" style="border-color:#3b82f6; color:#60a5fa;">📊 Open SOC Dashboard (Port 8501) &nearr;</a>
+  </div>
 </div>
-<div class="card">
-  <h3>Live SOC Transmission Stream</h3>
-  <table>
-    <thead><tr><th>Timestamp</th><th>Event Type</th><th>User</th><th>IP</th><th>SOC Status</th></tr></thead>
-    <tbody>
-      {% for tx in recent_transmissions %}
-      <tr>
-        <td>{{ tx.timestamp }}</td><td>{{ tx.event_type }}</td><td>{{ tx.username }}</td><td>{{ tx.source_ip }}</td>
-        <td>{{ tx.soc_response }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+
+<div class="kpi-grid">
+  <div class="portal-card" style="border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.05); margin-bottom:0;">
+    <h3 style="margin-top:0; color:#f87171;">🚨 Brute-Force Detection Test</h3>
+    <p style="font-size:0.86rem; color:#cbd5e1;">
+      Submits <strong>5 incorrect login attempts</strong> through the normal <code>/login</code> endpoint.
+      SOC independently detects them and fires <code>DET-BRUTE-01</code> (CRITICAL).
+    </p>
+    <form method="POST" action="{{ url_for('demo_brute_force') }}">
+      <button type="submit" class="btn btn-danger" style="width:100%;">🚀 Submit 5 Failed Logins to /login</button>
+    </form>
+  </div>
+
+  <div class="portal-card" style="border-color: rgba(59, 130, 246, 0.45); background: rgba(59, 130, 246, 0.05); margin-bottom:0;">
+    <h3 style="margin-top:0; color:#60a5fa;">🔄 Offline Event Retry Queue</h3>
+    <p style="font-size:0.86rem; color:#cbd5e1;">
+      Retransmits any queued offline events from local SQLite using their original <code>event_id</code> and timestamps.
+    </p>
+    <form method="POST" action="{{ url_for('demo_retry_queue') }}">
+      <button type="submit" class="btn btn-secondary" style="width:100%; border-color:#3b82f6; color:#60a5fa;">Retry Queued Offline Events</button>
+    </form>
+  </div>
+</div>
+
+<div class="portal-card">
+  <h3 style="margin-top:0;">📡 Live SOC REST Transmission Stream</h3>
+  {% if recent_transmissions %}
+  <div class="table-responsive">
+    <table>
+      <thead><tr><th>Timestamp</th><th>Event ID</th><th>Event Type</th><th>User</th><th>IP</th><th>SOC Response</th></tr></thead>
+      <tbody>
+        {% for tx in recent_transmissions %}
+        <tr>
+          <td style="color:#94a3b8; white-space:nowrap;">{{ tx.timestamp }}</td>
+          <td><code>{{ tx.event_id[:12] }}...</code></td>
+          <td><span class="badge {% if 'failed' in tx.event_type %}badge-danger{% elif 'success' in tx.event_type %}badge-success{% else %}badge-info{% endif %}">{{ tx.event_type }}</span></td>
+          <td>{{ tx.username }}</td>
+          <td>{{ tx.source_ip }}</td>
+          <td>
+            {{ tx.soc_response }}
+            {% if tx.alerts_triggered %}<span class="badge badge-danger">🚨 Alert Fired!</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:#94a3b8; text-align:center; padding:18px;">No events transmitted in this session yet. Click a button above to test!</p>
+  {% endif %}
 </div>
 {% endblock %}
