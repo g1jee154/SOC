@@ -7,9 +7,14 @@ from functools import wraps
 from datetime import datetime
 from collections import defaultdict
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
-import config
-import models
-import soc_client
+try:
+    import secureportal.config as config
+    import secureportal.models as models
+    import secureportal.soc_client as soc_client
+except ImportError:
+    import config
+    import models
+    import soc_client
 
 app = Flask(__name__)
 app.config.from_object(config)

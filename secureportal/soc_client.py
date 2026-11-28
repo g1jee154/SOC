@@ -7,8 +7,12 @@ import collections
 from datetime import datetime
 from typing import Dict, Any, Optional
 import requests
-from config import SOC_API_URL, SOC_API_KEY, SOC_TIMEOUT_SECONDS, SOC_MAX_RETRIES, PORT
-import models
+try:
+    from secureportal.config import SOC_API_URL, SOC_API_KEY, SOC_TIMEOUT_SECONDS, SOC_MAX_RETRIES, PORT
+    import secureportal.models as models
+except ImportError:
+    from config import SOC_API_URL, SOC_API_KEY, SOC_TIMEOUT_SECONDS, SOC_MAX_RETRIES, PORT
+    import models
 
 logger = logging.getLogger("SecurePortal.SOCClient")
 _RECENT_TRANSMISSIONS = collections.deque(maxlen=50)

@@ -5,7 +5,10 @@ import sqlite3
 from datetime import datetime
 from typing import Optional, Dict, Any, List
 from werkzeug.security import generate_password_hash, check_password_hash
-from config import DATABASE_PATH
+try:
+    from secureportal.config import DATABASE_PATH
+except ImportError:
+    from config import DATABASE_PATH
 
 
 def get_db() -> sqlite3.Connection:
