@@ -34,6 +34,9 @@
     <form method="POST" action="{{ url_for('demo_retry_queue') }}">
       <button type="submit" class="btn btn-secondary" style="width:100%; border-color:#3b82f6; color:#60a5fa;">Retry Queued Offline Events</button>
     </form>
+    <form method="POST" action="{{ url_for('demo_clear_logs') }}" style="margin-top:10px;">
+      <button type="submit" class="btn btn-secondary" style="width:100%; border-color:#ef4444; color:#f87171;">🗑️ Clear Portal Logs</button>
+    </form>
   </div>
 </div>
 

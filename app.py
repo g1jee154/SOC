@@ -61,6 +61,74 @@ with st.sidebar:
         ]
     )
 
+    st.markdown("---")
+    auto_refresh = st.toggle("⚡ Real-Time Auto-Refresh", value=True)
+    if auto_refresh:
+        refresh_sec = st.slider("Refresh interval (sec)", min_value=2, max_value=30, value=10)
+        st.caption(f"Refreshing live every {refresh_sec}s")
+        st.markdown(
+            f'<meta http-equiv="refresh" content="{refresh_sec}">',
+            unsafe_allow_html=True
+        )
+
+    if st.button("🗑️ Clear All Logs & Alerts"):
+        db.clear_all_events_and_alerts()
+        st.success("Cleared all SOC events, alerts & incidents!")
+        st.rerun()
+
+# ─────────────────────────────────────────────────────────────────────────────
+# REAL-TIME CRITICAL ALERT POP-UP BANNER & TOAST NOTIFICATION
+# ─────────────────────────────────────────────────────────────────────────────
+all_alerts = det_engine.get_alerts(limit=50)
+critical_alerts = [a for a in all_alerts if a["severity"] == "CRITICAL"]
+
+if critical_alerts:
+    latest_crit = critical_alerts[0]
+    # Check if this alert was seen in this browser session
+    last_seen_id = st.session_state.get("last_seen_crit_alert")
+    if last_seen_id != latest_crit["alert_id"]:
+        st.session_state["last_seen_crit_alert"] = latest_crit["alert_id"]
+        st.toast(f"🚨 CRITICAL ALERT HIT: {latest_crit['alert_title']} from IP {latest_crit['source_ip']}!", icon="🚨")
+
+    # Persistent prominent pulsating emergency banner at top of every page
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(90deg, #991b1b, #dc2626);
+        border: 2px solid #f87171;
+        border-radius: 10px;
+        padding: 16px 22px;
+        margin-bottom: 24px;
+        box-shadow: 0 0 25px rgba(239, 68, 68, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #ffffff;
+        animation: pulse-banner 2s infinite;
+    ">
+        <div>
+            <div style="font-size: 1.25rem; font-weight: 800; letter-spacing: 0.05em; display: flex; align-items: center; gap: 10px;">
+                <span>🚨</span> CRITICAL SECURITY ALERT DETECTED!
+            </div>
+            <div style="font-size: 0.95rem; margin-top: 4px; color: #fee2e2;">
+                <strong>Rule:</strong> {latest_crit['rule_id']} — {latest_crit['alert_title']} &bull;
+                <strong>Attacker IP:</strong> <code style="background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; color: #fca5a5;">{latest_crit['source_ip']}</code> &bull;
+                <strong>Time:</strong> {latest_crit['timestamp']} &bull;
+                <strong>Events:</strong> {latest_crit['event_count']}
+            </div>
+        </div>
+        <div style="background: rgba(0,0,0,0.35); padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.2);">
+            ACTION REQUIRED
+        </div>
+    </div>
+    <style>
+        @keyframes pulse-banner {{
+            0% {{ box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }}
+            50% {{ box-shadow: 0 0 30px rgba(239, 68, 68, 0.8); }}
+            100% {{ box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }}
+        }}
+    </style>
+    """, unsafe_allow_html=True)
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. OVERVIEW PAGE
 # ─────────────────────────────────────────────────────────────────────────────

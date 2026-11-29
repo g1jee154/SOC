@@ -163,3 +163,10 @@ class Database:
                 (status, updated_at, incident_id),
             )
             conn.commit()
+
+    def clear_all_events_and_alerts(self):
+        with self._connect() as conn:
+            conn.execute("DELETE FROM security_events")
+            conn.execute("DELETE FROM detection_alerts")
+            conn.execute("DELETE FROM incidents")
+            conn.commit()

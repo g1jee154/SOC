@@ -195,3 +195,12 @@ def get_portal_stats() -> Dict[str, Any]:
         }
     finally:
         conn.close()
+
+
+def clear_all_portal_logs():
+    conn = get_db()
+    try:
+        with conn:
+            conn.execute("DELETE FROM portal_activity_logs")
+    finally:
+        conn.close()

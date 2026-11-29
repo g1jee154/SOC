@@ -245,6 +245,14 @@ def demo_retry_queue():
     return redirect(url_for("admin_monitoring"))
 
 
+@app.route("/demo/clear-logs", methods=["POST"])
+def demo_clear_logs():
+    models.clear_all_portal_logs()
+    soc_client._RECENT_TRANSMISSIONS.clear()
+    flash("🗑️ All SecurePortal activity logs have been cleared!", "info")
+    return redirect(url_for("admin_monitoring"))
+
+
 @app.route("/api/soc-status")
 def api_soc_status():
     return jsonify(soc_client.check_soc_health())

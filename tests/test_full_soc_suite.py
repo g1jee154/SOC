@@ -43,7 +43,10 @@ class FullSOCVerificationTestSuite(unittest.TestCase):
         soc_api.app.config["TESTING"] = True
         cls.api_client = soc_api.app.test_client()
 
-        # Wire SecurePortal for test client
+        # Wire SecurePortal for test client with isolated temp DB
+        cls.sp_fd, cls.sp_db_path = tempfile.mkstemp(suffix="_test_sp_full.db")
+        os.close(cls.sp_fd)
+        sp_models.DATABASE_PATH = Path(cls.sp_db_path)
         sp_models.init_db()
         sp_flask_app.config["TESTING"] = True
         cls.sp_client = sp_flask_app.test_client()
@@ -53,6 +56,11 @@ class FullSOCVerificationTestSuite(unittest.TestCase):
         if os.path.exists(cls.db_path):
             try:
                 os.remove(cls.db_path)
+            except Exception:
+                pass
+        if os.path.exists(cls.sp_db_path):
+            try:
+                os.remove(cls.sp_db_path)
             except Exception:
                 pass
 
@@ -175,6 +183,8 @@ class FullSOCVerificationTestSuite(unittest.TestCase):
             follow_redirects=True
         )
         self.assertEqual(resp.status_code, 200)
+        # Clear session so subsequent tests are not treated as logged in
+        self.sp_client.get("/logout", follow_redirects=True)
 
     def test_10_secureportal_brute_force_demo(self):
         """TEST 10: 5 failed attempts through SecurePortal /login emit login_failed."""
